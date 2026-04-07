@@ -6,8 +6,13 @@ import os
 # Load environment variables
 load_dotenv()
 
-# Configure Gemini API
-genai.configure(api_key=os.getenv("GOOGLE_API_KEY"))
+# Validate and configure Gemini API
+api_key = os.getenv("GOOGLE_API_KEY")
+if not api_key:
+    st.error("Google API key is missing. Please set GOOGLE_API_KEY in your .env file.")
+    st.stop()
+
+genai.configure(api_key=api_key)
 
 # Set up the page
 st.title("💬 Gemini Chatbot")
@@ -18,7 +23,11 @@ st.caption("🚀 A Streamlit chatbot powered by Google Gemini")
 def load_model():
     return genai.GenerativeModel('gemini-2.5-flash')
 
-model = load_model()
+try:
+    model = load_model()
+except Exception as e:
+    st.error(f"Failed to initialize the Gemini model: {e}")
+    st.stop()
 
 # Initialize chat history in session state
 if "messages" not in st.session_state:
